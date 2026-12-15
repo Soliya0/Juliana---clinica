@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Takeichi Agenda</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.7/500.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.0.7/600.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/jost@5.0.19/300.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/jost@5.0.19/400.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/jost@5.0.19/500.css');
+:root{
+  --rose:#9b6a6a;--rose-deep:#7c4f50;--mauve:#b98a8a;--blush:#e7c9ca;--blush-bg:#f0dad7;
+  --gold:#c3a06a;--gold-soft:#d9c29a;--espresso:#2b2320;--ink:#3a302d;
+  --cream:#f7f1ec;--cream-deep:#efe5dc;--white:#fffdfb;
+  --serif:'Cormorant Garamond','Hiragino Mincho ProN',serif;--sans:'Jost','Hiragino Sans',sans-serif;
+  --ok:#5b8a6a;--warn:#c58a3a;--bad:#b06a6a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);color:var(--ink);background:var(--cream);font-weight:300;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;color:var(--rose-deep)}
+.wrap{max-width:720px;margin:0 auto;padding:22px 18px 80px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(195,160,106,.25);background:var(--white);position:sticky;top:0;z-index:10;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-size:1.25rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rose-deep);font-weight:600}
+.brand span{color:var(--gold)}
+.brand small{display:block;font-family:var(--sans);font-size:.5rem;letter-spacing:.3em;color:var(--mauve)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.lang{display:flex;border:1px solid var(--gold-soft);border-radius:30px;overflow:hidden}
+.lang button{background:none;border:none;cursor:pointer;font-family:var(--sans);font-size:.62rem;letter-spacing:.08em;padding:6px 10px;color:var(--rose-deep)}
+.lang button.on{background:var(--rose);color:#fff}
+.link-mini{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mauve);text-decoration:none;border:1px solid var(--gold-soft);padding:6px 12px;border-radius:30px;cursor:pointer}
+.link-mini:hover{background:var(--rose);color:var(--white);border-color:var(--rose)}
+.steps{display:flex;gap:8px;margin:6px 0 26px}
+.step-dot{flex:1;height:4px;border-radius:4px;background:var(--cream-deep)}
+.step-dot.on{background:var(--gold)}
+.eyebrow{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--rose);margin-bottom:8px}
+h2.title{font-size:1.9rem;line-height:1.1;margin-bottom:6px}
+.muted{color:var(--mauve);font-size:.9rem;margin-bottom:22px}
+.grid{display:grid;gap:12px}
+.card-opt{background:var(--white);border:1px solid rgba(195,160,106,.22);border-radius:14px;padding:16px 18px;cursor:pointer;transition:all .25s;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;font-family:var(--sans);color:var(--ink)}
+.card-opt:hover{border-color:var(--rose);transform:translateY(-2px);box-shadow:0 10px 26px rgba(124,79,80,.1)}
+.card-opt .nome{font-size:1.02rem;color:var(--rose-deep);font-weight:400}
+.card-opt .sub{font-size:.76rem;color:var(--mauve)}
+.price .old{text-decoration:line-through;color:var(--mauve);font-size:.85rem;margin-right:5px}
+.price .new{font-family:var(--serif);font-size:1.25rem;color:var(--rose-deep)}
+.price .off{display:inline-block;background:var(--gold);color:#fff;font-size:.6rem;font-weight:500;padding:2px 7px;border-radius:20px;margin-left:5px;vertical-align:middle;letter-spacing:.05em}
+.cat-label{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:22px 0 8px}
+.cat-label:first-of-type{margin-top:4px}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px}
+.day{flex:0 0 auto;min-width:62px;text-align:center;background:var(--white);border:1px solid rgba(195,160,106,.22);border-radius:12px;padding:10px 6px;cursor:pointer;transition:all .2s}
+.day.sel{background:var(--rose);border-color:var(--rose)}
+.day.sel .dnum,.day.sel .dw{color:#fff}
+.day .dw{font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mauve)}
+.day .dnum{font-family:var(--serif);font-size:1.5rem;color:var(--rose-deep)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px;margin-top:8px}
+.slot{background:var(--white);border:1px solid var(--gold-soft);border-radius:10px;padding:12px 0;text-align:center;cursor:pointer;font-family:var(--serif);font-size:1.15rem;color:var(--rose-deep);transition:all .2s}
+.slot:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rose-deep);margin-bottom:7px}
+input,select,textarea{width:100%;padding:13px 15px;border:1px solid var(--gold-soft);border-radius:10px;font-family:var(--sans);font-size:.95rem;color:var(--ink);background:var(--white)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--rose)}
+textarea{resize:vertical;min-height:70px}
+.btn{display:inline-block;border:1px solid var(--rose);background:var(--rose);color:var(--white);font-family:var(--sans);font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;padding:15px 30px;border-radius:40px;cursor:pointer;transition:all .3s;text-align:center;width:100%}
+.btn:hover{background:var(--rose-deep);border-color:var(--rose-deep)}
+.btn:disabled{opacity:.5}
+.btn-ghost{background:transparent;color:var(--rose-deep)}
+.btn-row{display:flex;gap:10px;margin-top:18px}
+.btn-row .btn{width:auto;flex:1}
+.resumo{background:var(--white);border:1px solid rgba(195,160,106,.25);border-radius:14px;padding:20px;margin-bottom:18px}
+.resumo .r{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dotted rgba(195,160,106,.3);font-size:.92rem}
+.resumo .r:last-child{border-bottom:none}
+.resumo .r b{color:var(--rose-deep);font-weight:500;text-align:right}
+.center{text-align:center;padding:40px 10px}
+.check{width:72px;height:72px;border-radius:50%;background:var(--rose);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.empty{text-align:center;color:var(--mauve);font-style:italic;font-family:var(--serif);font-size:1.1rem;padding:30px 10px}
+.badge{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:20px;font-weight:500}
+.b-pendente{background:#f3e7d4;color:var(--warn)}
+.b-confirmado{background:#dfeee3;color:var(--ok)}
+.b-concluido{background:#e7e0f0;color:#6a5b8a}
+.b-cancelado{background:#f0dede;color:var(--bad)}
+.ag{background:var(--white);border:1px solid rgba(195,160,106,.2);border-radius:14px;padding:16px;margin-bottom:12px}
+.ag .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ag .hora{font-family:var(--serif);font-size:1.5rem;color:var(--rose-deep)}
+.ag .cli{font-size:.86rem;color:var(--mauve);margin-top:4px}
+.ag .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ag .acts button{flex:1;min-width:90px;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;padding:9px;border-radius:30px;border:1px solid var(--gold-soft);background:#fff;color:var(--rose-deep);cursor:pointer}
+.ag .acts button:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+.tabs{display:flex;gap:6px;margin-bottom:20px;border-bottom:1px solid rgba(195,160,106,.25);flex-wrap:wrap}
+.tabs button{background:none;border:none;font-family:var(--sans);font-size:.8rem;color:var(--mauve);padding:11px 6px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--rose-deep);border-bottom-color:var(--gold);font-weight:500}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.srv-item{background:var(--white);border:1px solid rgba(195,160,106,.2);border-radius:12px;padding:14px;margin-bottom:10px}
+.inline{display:flex;gap:8px;align-items:center}
+.small{font-size:.74rem;color:var(--mauve)}
+.hide{display:none!important}
+.banner{background:#fff6ec;border:1px solid var(--gold-soft);border-radius:12px;padding:14px;margin-bottom:18px;font-size:.85rem;color:var(--ink)}
+.spin{text-align:center;color:var(--mauve);padding:30px;font-family:var(--serif);font-style:italic}
+a.txtlink{color:var(--rose);cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">Takeichi <span>&bull;</span><small>Beauty Esthetic</small></div>
+  <div class="tb-right">
+    <div class="lang" id="lang"></div>
+    <a class="link-mini" id="navBtn"></a>
+  </div>
+</div>
+
+<div class="wrap" id="app"><div class="spin">...</div></div>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="ico-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5L20 6.5"/></symbol></svg>
+
+<script type="module">
+const CFG = {
+  url: localStorage.getItem('tk_sb_url') || 'https://vbtybjiyuswpzuvdfkdj.supabase.co',
+  key: localStorage.getItem('tk_sb_key') || 'sb_publishable_rHXqv9s4fnzy6Odvr1vPOw_S0Bjc_kM'
+};
+const configured = CFG.url && CFG.key && !CFG.url.includes('__') && !CFG.key.includes('__');
+let sb = null, DEMO = false;
+let LANG = localStorage.getItem('tk_lang') || 'pt';
+
+const app = document.getElementById('app');
+const navBtn = document.getElementById('navBtn');
+const langBox = document.getElementById('lang');
+const esc = s => (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen = n => '¥'+Number(n).toLocaleString('ja-JP');
+const toMin = t => { const p=String(t).split(':'); return (+p[0])*60+(+p[1]); };
+const toHHMM = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const fmtData = iso => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+
+// ---------- i18n (lado da cliente) ----------
+const T = {
+ pt:{team:'Área da equipe',back:'Voltar',min:'min',
+   serv_t:'Escolha o serviço',serv_s:'Toque no que você quer fazer.',
+   day_t:'Escolha o dia e horário',day_s:'Veja os horários livres.',
+   pick_day:'Selecione um dia acima.',closed:'Fechado nesse dia. Escolha outra data.',
+   no_slots:'Sem horários livres nesse dia. Tente outra data.',searching:'Buscando horários...',
+   almost:'Quase lá',your_data:'Seus dados',
+   r_serv:'Serviço',r_data:'Data',r_hora:'Horário',r_valor:'Valor',
+   nome:'Nome completo',contato:'Telefone / WhatsApp',obs:'Observação (opcional)',
+   confirm:'Confirmar agendamento',sending:'Enviando...',
+   done_t:'Agendamento recebido!',
+   done_m:'Recebemos seu pedido de {s} no dia {d} às {h}. Vamos confirmar com você em breve.',
+   demo_note:'(modo prévia: nada foi salvo)',novo:'Fazer outro agendamento',
+   dw:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
+   cat:{'Fotodepilação':'Fotodepilação','Corporais':'Corporais','Faciais':'Faciais'},
+   demo_banner:'Modo prévia: dados de exemplo, nada é salvo. No site publicado funciona de verdade.'},
+ jp:{team:'スタッフ',back:'戻る',min:'分',
+   serv_t:'メニューを選ぶ',serv_s:'ご希望のメニューをお選びください。',
+   day_t:'日付と時間を選ぶ',day_s:'空いている時間をご確認ください。',
+   pick_day:'上から日付を選んでください。',closed:'この日はお休みです。別の日をお選びください。',
+   no_slots:'この日は空きがありません。別の日をお試しください。',searching:'空き時間を確認中...',
+   almost:'あと少し',your_data:'お客様情報',
+   r_serv:'メニュー',r_data:'日付',r_hora:'時間',r_valor:'料金',
+   nome:'お名前',contato:'電話 / WhatsApp',obs:'メモ（任意）',
+   confirm:'予約する',sending:'送信中...',
+   done_t:'ご予約を受け付けました',
+   done_m:'{d} {h} の {s} のご予約を受け付けました。追ってご連絡いたします。',
+   demo_note:'（プレビュー：保存されていません）',novo:'別の予約をする',
+   dw:['日','月','火','水','木','金','土'],
+   cat:{'Fotodepilação':'光脱毛','Corporais':'ボディ','Faciais':'フェイシャル'},
+   demo_banner:'プレビュー：サンプルデータで、保存はされません。公開サイトでは実際に動作します。'},
+ en:{team:'Staff',back:'Back',min:'min',
+   serv_t:'Choose a service',serv_s:'Tap what you would like to book.',
+   day_t:'Choose a day and time',day_s:'See the available times.',
+   pick_day:'Select a day above.',closed:'Closed on this day. Please pick another date.',
+   no_slots:'No free times on this day. Please try another date.',searching:'Checking times...',
+   almost:'Almost there',your_data:'Your details',
+   r_serv:'Service',r_data:'Date',r_hora:'Time',r_valor:'Price',
+   nome:'Full name',contato:'Phone / WhatsApp',obs:'Note (optional)',
+   confirm:'Confirm booking',sending:'Sending...',
+   done_t:'Booking received!',
+   done_m:'We received your request for {s} on {d} at {h}. We will confirm with you soon.',
+   demo_note:'(preview mode: nothing was saved)',novo:'Make another booking',
+   dw:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+   cat:{'Fotodepilação':'Hair removal','Corporais':'Body','Faciais':'Facial'},
+   demo_banner:'Preview mode: sample data, nothing is saved. The published site works for real.'}
+};
+const t = k => (T[LANG]&&T[LANG][k]!=null)?T[LANG][k]:T.pt[k];
+const sName = s => LANG==='en'?(s.nome_en||s.nome):LANG==='jp'?(s.nome_ja||s.nome):s.nome;
+const catName = c => (t('cat')[c]||c);
+const precoFinal = s => s.desconto_percent>0?Math.round(s.preco_yen*(1-s.desconto_percent/100)):s.preco_yen;
+const precoHTML = s => s.desconto_percent>0
+  ? `<span class="old">${yen(s.preco_yen)}</span><span class="new">${yen(precoFinal(s))}</span><span class="off">-${s.desconto_percent}%</span>`
+  : `<span class="new">${yen(s.preco_yen)}</span>`;
+
+let route = location.hash==='#admin' ? 'admin' : 'cliente';
+navBtn.onclick = ()=>{ location.hash = route==='admin' ? '' : 'admin'; location.reload(); };
+window.addEventListener('hashchange',()=>location.reload());
+
+function renderLang(){
+  langBox.innerHTML = ['pt','jp','en'].map(l=>`<button data-l="${l}" class="${LANG===l?'on':''}">${l==='pt'?'PT':l==='jp'?'日本語':'EN'}</button>`).join('');
+  langBox.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('tk_lang',LANG);renderLang();if(route==='cliente'&&state.servicos.length)renderCliente();});
+  navBtn.textContent = route==='admin' ? 'Site' : t('team');
+}
+
+// dados de exemplo (prévia)
+const DEMO_UNIDADES=[{id:'d1',nome:'Takeichi',cidade:'Hekinan-shi',ativo:true}];
+const DEMO_SERVICOS=[
+  {id:'s1',categoria:'Fotodepilação',nome:'Axilas',nome_en:'Underarms',nome_ja:'わき',duracao_min:30,preco_yen:3000,desconto_percent:0},
+  {id:'s2',categoria:'Fotodepilação',nome:'Perna inteira',nome_en:'Full leg',nome_ja:'脚全体',duracao_min:45,preco_yen:12000,desconto_percent:30},
+  {id:'s3',categoria:'Corporais',nome:'Massagem 60 min',nome_en:'Massage 60 min',nome_ja:'マッサージ 60分',duracao_min:60,preco_yen:8000,desconto_percent:0},
+  {id:'s4',categoria:'Corporais',nome:'Harmonização de glúteo',nome_en:'Glute harmonization',nome_ja:'ヒップアップ',duracao_min:60,preco_yen:20000,desconto_percent:40},
+  {id:'s5',categoria:'Faciais',nome:'Fototerapia facial',nome_en:'Facial phototherapy',nome_ja:'フォトフェイシャル',duracao_min:60,preco_yen:6000,desconto_percent:0},
+  {id:'s6',categoria:'Faciais',nome:'Limpeza de pele',nome_en:'Deep skin cleansing',nome_ja:'毛穴洗浄',duracao_min:60,preco_yen:8000,desconto_percent:0}
+];
+
+function renderConfig(){
+  navBtn.classList.add('hide');
+  app.innerHTML = `<div class="banner">Tela de configuração (uma vez só).</div>
+    <h2 class="title">Conectar o Supabase</h2>
+    <div class="field"><label>Project URL</label><input id="c-url" placeholder="https://xxxxx.supabase.co"></div>
+    <div class="field"><label>Chave pública</label><input id="c-key" placeholder="sb_publishable_..."></div>
+    <button class="btn" id="c-save">Salvar</button>`;
+  document.getElementById('c-save').onclick=()=>{const u=document.getElementById('c-url').value.trim(),k=document.getElementById('c-key').value.trim();if(!u||!k){alert('Preencha as duas.');return;}localStorage.setItem('tk_sb_url',u);localStorage.setItem('tk_sb_key',k);location.reload();};
+}
+
+// ================= CLIENTE =================
+const state = { unidades:[], servicos:[], unidade:null, servico:null, data:null, hora:null, step:2 };
+
+async function startCliente(){
+  if(DEMO){ state.unidades=DEMO_UNIDADES; state.servicos=DEMO_SERVICOS; }
+  else{
+    app.innerHTML='<div class="spin">...</div>';
+    const [u,s]=await Promise.all([
+      sb.from('unidades').select('*').eq('ativo',true).order('ordem'),
+      sb.from('servicos').select('*').eq('ativo',true).order('ordem')
+    ]);
+    if(u.error||s.error){app.innerHTML='<div class="empty">Erro ao carregar.</div>';return;}
+    state.unidades=u.data; state.servicos=s.data;
+  }
+  state.unidade = state.unidades[0] || null;
+  state.step=2; renderCliente();
+}
+function dots(n){return `<div class="steps">${[2,3,4].map(i=>`<div class="step-dot ${i<=n?'on':''}"></div>`).join('')}</div>`;}
+function demoBanner(){return DEMO?`<div class="banner">${t('demo_banner')}</div>`:'';}
+
+function renderCliente(){
+  if(state.step===2){
+    const cats=[...new Set(state.servicos.map(s=>s.categoria))];
+    app.innerHTML = demoBanner()+dots(2)+`
+      <h2 class="title">${t('serv_t')}</h2>
+      <p class="muted">${t('serv_s')}</p>
+      ${cats.map(c=>`<div class="cat-label">${esc(catName(c))}</div><div class="grid">${
+        state.servicos.filter(s=>s.categoria===c).map(s=>`
+        <button class="card-opt" data-s="${s.id}">
+          <span><span class="nome">${esc(sName(s))}</span><br><span class="sub">${s.duracao_min} ${t('min')}</span></span>
+          <span class="price">${precoHTML(s)}</span>
+        </button>`).join('')}</div>`).join('')}`;
+    app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{state.servico=state.servicos.find(x=>x.id===b.dataset.s);state.data=null;state.hora=null;state.step=3;renderCliente();});
+  }
+  else if(state.step===3){
+    app.innerHTML = dots(3)+`
+      <div class="eyebrow">${esc(sName(state.servico))} &bull; ${precoHTML(state.servico)}</div>
+      <h2 class="title">${t('day_t')}</h2>
+      <p class="muted">${t('day_s')}</p>
+      <div class="days" id="days"></div>
+      <div id="slotsWrap"><p class="small">${t('pick_day')}</p></div>
+      <div class="btn-row"><button class="btn btn-ghost" id="back">${t('back')}</button></div>`;
+    renderDays();
+    document.getElementById('back').onclick=()=>{state.step=2;renderCliente();};
+  }
+  else if(state.step===4){
+    app.innerHTML = dots(4)+`
+      <div class="eyebrow">${t('almost')}</div>
+      <h2 class="title">${t('your_data')}</h2>
+      <div class="resumo">
+        <div class="r"><span>${t('r_serv')}</span><b>${esc(sName(state.servico))}</b></div>
+        <div class="r"><span>${t('r_data')}</span><b>${fmtData(state.data)}</b></div>
+        <div class="r"><span>${t('r_hora')}</span><b>${state.hora}</b></div>
+        <div class="r"><span>${t('r_valor')}</span><b>${yen(precoFinal(state.servico))}</b></div>
+      </div>
+      <div class="field"><label>${t('nome')}</label><input id="f-nome"></div>
+      <div class="field"><label>${t('contato')}</label><input id="f-contato" placeholder="090-0000-0000"></div>
+      <div class="field"><label>${t('obs')}</label><textarea id="f-obs"></textarea></div>
+      <button class="btn" id="enviar">${t('confirm')}</button>
+      <div class="btn-row"><button class="btn btn-ghost" id="back">${t('back')}</button></div>`;
+    document.getElementById('back').onclick=()=>{state.step=3;renderCliente();};
+    document.getElementById('enviar').onclick=enviar;
+  }
+}
+
+function renderDays(){
+  const box=document.getElementById('days'); const today=new Date(); const arr=[];
+  for(let i=0;i<30;i++){const d=new Date(today);d.setDate(today.getDate()+i);arr.push(d);}
+  box.innerHTML=arr.map(d=>{const iso=d.toISOString().slice(0,10);return `<div class="day" data-d="${iso}" data-dow="${d.getDay()}"><div class="dw">${t('dw')[d.getDay()]}</div><div class="dnum">${d.getDate()}</div></div>`;}).join('');
+  box.querySelectorAll('[data-d]').forEach(el=>el.onclick=()=>{state.data=el.dataset.d;state.hora=null;box.querySelectorAll('.day').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');loadSlots(el.dataset.d,+el.dataset.dow);});
+}
+async function loadSlots(iso,dow){
+  const w=document.getElementById('slotsWrap');
+  const dur=state.servico.duracao_min, step=30;
+  const now=new Date(); const isToday=iso===now.toISOString().slice(0,10); const nowMin=now.getHours()*60+now.getMinutes();
+  let abre=540,fecha=1140,ocup=[],blo=[];
+  if(!DEMO){
+    w.innerHTML=`<div class="spin">${t('searching')}</div>`;
+    const [hr,bl,oc]=await Promise.all([
+      sb.from('horarios').select('*').eq('unidade_id',state.unidade.id).eq('dia_semana',dow).maybeSingle(),
+      sb.from('bloqueios').select('*').eq('unidade_id',state.unidade.id).eq('data',iso),
+      sb.rpc('horarios_ocupados',{uid:state.unidade.id,dia:iso})
+    ]);
+    const h=hr.data;
+    if(!h||h.fechado){w.innerHTML=`<p class="empty">${t('closed')}</p>`;return;}
+    abre=toMin(h.hora_abre);fecha=toMin(h.hora_fecha);ocup=oc.data||[];blo=bl.data||[];
+  }
+  const free=[];
+  for(let x=abre;x+dur<=fecha;x+=step){
+    if(isToday&&x<=nowMin+30)continue;
+    const end=x+dur;
+    if(ocup.some(o=>{const os=toMin(o.hora),oe=os+o.duracao_min;return x<oe&&end>os;}))continue;
+    if(blo.some(b=>{const bs=toMin(b.hora_inicio),be=toMin(b.hora_fim);return x<be&&end>bs;}))continue;
+    free.push(x);
+  }
+  if(!free.length){w.innerHTML=`<p class="empty">${t('no_slots')}</p>`;return;}
+  w.innerHTML=`<div class="slots">${free.map(x=>`<div class="slot" data-t="${toHHMM(x)}">${toHHMM(x)}</div>`).join('')}</div>`;
+  w.querySelectorAll('[data-t]').forEach(s=>s.onclick=()=>{state.hora=s.dataset.t;state.step=4;renderCliente();});
+}
+async function enviar(){
+  const nome=document.getElementById('f-nome').value.trim();
+  const contato=document.getElementById('f-contato').value.trim();
+  const obs=document.getElementById('f-obs').value.trim();
+  if(!nome||!contato){alert(t('nome')+' / '+t('contato'));return;}
+  if(!DEMO){
+    const btn=document.getElementById('enviar');btn.disabled=true;btn.textContent=t('sending');
+    const {error}=await sb.from('agendamentos').insert({unidade_id:state.unidade.id,servico_id:state.servico.id,data:state.data,hora:state.hora+':00',cliente_nome:nome,cliente_contato:contato,observacao:obs||null,status:'pendente'});
+    if(error){btn.disabled=false;btn.textContent=t('confirm');alert('Erro. Tente de novo.');return;}
+  }
+  const msg=t('done_m').replace('{s}',sName(state.servico)).replace('{d}',fmtData(state.data)).replace('{h}',state.hora);
+  app.innerHTML=`<div class="center"><div class="check"><svg width="34" height="34"><use href="#ico-check"/></svg></div>
+    <h2 class="title">${t('done_t')}</h2><p class="muted">${esc(nome)}, ${esc(msg)} ${DEMO?'<br><br><b>'+t('demo_note')+'</b>':''}</p>
+    <button class="btn" id="novo">${t('novo')}</button></div>`;
+  document.getElementById('novo').onclick=()=>{state.servico=null;state.data=null;state.hora=null;state.step=2;renderCliente();};
+}
+
+// ================= ADMIN (PT) =================
+async function startAdmin(){
+  if(DEMO){app.innerHTML='<div class="banner">O painel da equipe só funciona no site publicado (precisa conectar no banco pra fazer login).</div>';return;}
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){renderLogin();return;}
+  renderAdmin();
+}
+function renderLogin(){
+  app.innerHTML=`<h2 class="title">Entrar</h2><p class="muted">Acesso só da Takeichi.</p>
+    <div class="field"><label>Email</label><input id="l-email" type="email"></div>
+    <div class="field"><label>Senha</label><input id="l-senha" type="password"></div>
+    <button class="btn" id="l-btn">Entrar</button><p class="small" id="l-msg"></p>`;
+  document.getElementById('l-btn').onclick=async()=>{const email=document.getElementById('l-email').value.trim(),senha=document.getElementById('l-senha').value;const m=document.getElementById('l-msg');m.textContent='Entrando...';const{error}=await sb.auth.signInWithPassword({email,password:senha});if(error){m.textContent='Email ou senha incorretos.';return;}renderAdmin();};
+}
+let adminTab='agenda';
+async function renderAdmin(){
+  app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="title">Painel Takeichi</h2><a class="txtlink" id="sair" style="font-size:.8rem">Sair</a></div>
+    <div class="tabs">
+      <button data-t="agenda" class="${adminTab==='agenda'?'on':''}">Agenda</button>
+      <button data-t="servicos" class="${adminTab==='servicos'?'on':''}">Serviços</button>
+      <button data-t="horarios" class="${adminTab==='horarios'?'on':''}">Horários</button>
+      <button data-t="bloqueios" class="${adminTab==='bloqueios'?'on':''}">Folgas</button>
+    </div><div id="tabbody"><div class="spin">...</div></div>`;
+  document.getElementById('sair').onclick=async()=>{await sb.auth.signOut();renderLogin();};
+  app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.t;renderAdmin();});
+  ({agenda:tabAgenda,servicos:tabServicos,horarios:tabHorarios,bloqueios:tabBloqueios}[adminTab])();
+}
+
+async function tabAgenda(){
+  const body=document.getElementById('tabbody');
+  const [u,s]=await Promise.all([sb.from('unidades').select('*').eq('ativo',true).order('ordem'),sb.from('servicos').select('*').eq('ativo',true).order('ordem')]);
+  const unis=u.data||[],servs=s.data||[];const hoje=new Date().toISOString().slice(0,10);
+  body.innerHTML=`<button class="btn" id="a-novo" style="margin-bottom:14px">+ Novo agendamento (manual)</button>
+    <div id="a-form" class="hide" style="background:var(--white);border:1px solid rgba(195,160,106,.25);border-radius:14px;padding:16px;margin-bottom:16px">
+      <div class="small" style="margin-bottom:10px">Pra encaixar quem marcou por fora. O horário fica bloqueado pras clientes.</div>
+      ${unis.length>1?`<div class="field"><label>Unidade</label><select id="m-uni">${unis.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select></div>`:`<input type="hidden" id="m-uni" value="${unis[0]?.id||''}">`}
+      <div class="field"><label>Serviço</label><select id="m-serv">${servs.map(x=>`<option value="${x.id}">${esc(x.nome)} (${x.duracao_min}min)</option>`).join('')}</select></div>
+      <div class="row2"><div class="field"><label>Data</label><input type="date" id="m-data" value="${hoje}"></div><div class="field"><label>Hora</label><input type="time" id="m-hora" step="900"></div></div>
+      <div class="field"><label>Nome da cliente</label><input id="m-nome"></div>
+      <div class="field"><label>Contato (opcional)</label><input id="m-contato"></div>
+      <div class="btn-row"><button class="btn" id="m-salvar">Salvar</button><button class="btn btn-ghost" id="m-cancelar">Cancelar</button></div>
+    </div>
+    <div class="field"><label>Data</label><input type="date" id="a-data" value="${hoje}"></div>
+    <div id="aglist"></div>`;
+  const load=async()=>{
+    const d=document.getElementById('a-data').value;
+    const list=document.getElementById('aglist');list.innerHTML='<div class="spin">...</div>';
+    const {data,error}=await sb.from('agendamentos').select('*, servicos(nome,preco_yen,desconto_percent)').eq('data',d).neq('status','cancelado').order('hora');
+    if(error){list.innerHTML='<div class="empty">Erro.</div>';return;}
+    if(!data||!data.length){list.innerHTML='<div class="empty">Nenhum agendamento nesse dia.</div>';return;}
+    list.innerHTML=data.map(a=>`<div class="ag"><div class="top"><span class="hora">${String(a.hora).slice(0,5)}</span><span class="badge b-${a.status}">${a.status}</span></div>
+      <div>${esc(a.servicos?.nome||'')}</div>
+      <div class="cli">${esc(a.cliente_nome)} &bull; ${esc(a.cliente_contato||'')}</div>
+      ${a.observacao?`<div class="cli">Obs: ${esc(a.observacao)}</div>`:''}
+      <div class="acts"><button data-st="confirmado" data-id="${a.id}">Confirmar</button><button data-st="concluido" data-id="${a.id}">Concluído</button><button data-st="cancelado" data-id="${a.id}">Cancelar</button></div></div>`).join('');
+    list.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{await sb.from('agendamentos').update({status:b.dataset.st}).eq('id',b.dataset.id);load();});
+  };
+  const form=document.getElementById('a-form');
+  document.getElementById('a-novo').onclick=()=>form.classList.toggle('hide');
+  document.getElementById('m-cancelar').onclick=()=>form.classList.add('hide');
+  document.getElementById('m-salvar').onclick=async()=>{
+    const nome=document.getElementById('m-nome').value.trim(),hora=document.getElementById('m-hora').value,datav=document.getElementById('m-data').value;
+    if(!nome||!hora||!datav){alert('Preencha nome, data e hora.');return;}
+    const btn=document.getElementById('m-salvar');btn.disabled=true;btn.textContent='Salvando...';
+    const ins=await sb.from('agendamentos').insert({unidade_id:document.getElementById('m-uni').value,servico_id:document.getElementById('m-serv').value,data:datav,hora:hora+':00',cliente_nome:nome,cliente_contato:(document.getElementById('m-contato').value.trim()||'manual'),observacao:'Agendado manualmente',status:'pendente'}).select().single();
+    if(!ins.error&&ins.data){await sb.from('agendamentos').update({status:'confirmado'}).eq('id',ins.data.id);}
+    btn.disabled=false;btn.textContent='Salvar';
+    if(ins.error){alert('Não consegui salvar.');return;}
+    form.classList.add('hide');document.getElementById('m-nome').value='';document.getElementById('m-contato').value='';document.getElementById('a-data').value=datav;load();
+  };
+  document.getElementById('a-data').onchange=load;load();
+}
+
+async function tabServicos(){
+  const body=document.getElementById('tabbody');
+  const {data}=await sb.from('servicos').select('*').order('ordem');
+  body.innerHTML=`<button class="btn" id="add" style="margin-bottom:16px">+ Novo serviço</button><div id="slist">${(data||[]).map(srvRow).join('')}</div>`;
+  document.getElementById('add').onclick=async()=>{await sb.from('servicos').insert({categoria:'Corporais',nome:'Novo serviço',duracao_min:60,preco_yen:0,ativo:true,ordem:999});tabServicos();};
+  bindSrv();
+}
+function srvRow(s){
+  return `<div class="srv-item" data-id="${s.id}">
+    <div class="field" style="margin-bottom:8px"><label>Nome (PT)</label><input class="s-nome" value="${esc(s.nome)}"></div>
+    <div class="row2" style="margin-bottom:8px"><input class="s-en" placeholder="Nome em inglês" value="${esc(s.nome_en||'')}"><input class="s-ja" placeholder="日本語" value="${esc(s.nome_ja||'')}"></div>
+    <div class="inline" style="flex-wrap:wrap;gap:8px">
+      <select class="s-cat">${['Fotodepilação','Corporais','Faciais'].map(c=>`<option ${s.categoria===c?'selected':''}>${c}</option>`).join('')}</select>
+      <input class="s-dur" type="number" style="width:72px" value="${s.duracao_min}" title="min">
+      <input class="s-preco" type="number" style="width:90px" value="${s.preco_yen}" title="¥">
+      <span class="inline" style="gap:3px"><input class="s-desc" type="number" min="0" max="100" style="width:58px" value="${s.desconto_percent||0}" title="desconto %"><span class="small">% off</span></span>
+      <label class="small inline" style="gap:4px"><input type="checkbox" class="s-ativo" style="width:auto" ${s.ativo?'checked':''}>ativo</label>
+    </div>
+    <div class="acts" style="margin-top:10px;display:flex;gap:8px">
+      <button class="s-save" style="flex:1;padding:9px;border-radius:30px;border:1px solid var(--rose);background:var(--rose);color:#fff;cursor:pointer;font-size:.66rem;text-transform:uppercase">Salvar</button>
+      <button class="s-del" style="padding:9px 14px;border-radius:30px;border:1px solid var(--gold-soft);background:#fff;color:var(--bad);cursor:pointer;font-size:.66rem;text-transform:uppercase">Excluir</button>
+    </div></div>`;
+}
+function bindSrv(){
+  document.querySelectorAll('.srv-item').forEach(it=>{const id=it.dataset.id;
+    it.querySelector('.s-save').onclick=async()=>{await sb.from('servicos').update({nome:it.querySelector('.s-nome').value,nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked}).eq('id',id);it.querySelector('.s-save').textContent='Salvo!';setTimeout(()=>it.querySelector('.s-save').textContent='Salvar',1200);};
+    it.querySelector('.s-del').onclick=async()=>{if(confirm('Excluir?')){await sb.from('servicos').delete().eq('id',id);tabServicos();}};
+  });
+}
+
+async function tabHorarios(){
+  const body=document.getElementById('tabbody');
+  const u=await sb.from('unidades').select('*').eq('ativo',true).order('ordem');
+  const uid=(u.data&&u.data[0])?u.data[0].id:null;
+  if(!uid){body.innerHTML='<div class="empty">Nenhuma unidade ativa.</div>';return;}
+  const {data}=await sb.from('horarios').select('*').eq('unidade_id',uid).order('dia_semana');
+  const byD={};(data||[]).forEach(h=>byD[h.dia_semana]=h);
+  const DW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  body.innerHTML=`<p class="small" style="margin-bottom:12px">Horário de atendimento (${esc(u.data[0].cidade||'')})</p><div id="hlist">`+
+    [1,2,3,4,5,6,0].map(dw=>{const h=byD[dw]||{dia_semana:dw,hora_abre:'09:00',hora_fecha:'19:00',fechado:false};
+      return `<div class="hr-item srv-item" data-dow="${dw}" style="padding:12px"><div class="inline" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b style="color:var(--rose-deep);min-width:40px">${DW[dw]}</b><input class="h-abre" type="time" value="${String(h.hora_abre).slice(0,5)}" style="width:108px"><input class="h-fecha" type="time" value="${String(h.hora_fecha).slice(0,5)}" style="width:108px"><label class="small inline" style="gap:4px"><input type="checkbox" class="h-fech" style="width:auto" ${h.fechado?'checked':''}>fechado</label></div></div>`;
+    }).join('')+`</div><button class="btn" id="h-save" style="margin-top:12px">Salvar horários</button>`;
+  document.getElementById('h-save').onclick=async()=>{const rows=[...document.querySelectorAll('.hr-item')].map(it=>({unidade_id:uid,dia_semana:+it.dataset.dow,hora_abre:it.querySelector('.h-abre').value,hora_fecha:it.querySelector('.h-fecha').value,fechado:it.querySelector('.h-fech').checked}));await sb.from('horarios').upsert(rows,{onConflict:'unidade_id,dia_semana'});document.getElementById('h-save').textContent='Salvo!';setTimeout(()=>document.getElementById('h-save').textContent='Salvar horários',1200);};
+}
+
+async function tabBloqueios(){
+  const body=document.getElementById('tabbody');
+  const u=await sb.from('unidades').select('*').eq('ativo',true).order('ordem');
+  const uid=(u.data&&u.data[0])?u.data[0].id:null;
+  body.innerHTML=`<div class="banner">Folgas bloqueiam um dia inteiro (00:00 a 23:59) ou uma faixa de horário (almoço).</div>
+    <div class="row2"><div class="field"><label>Data</label><input type="date" id="b-data"></div><div class="field"><label>Motivo</label><input id="b-motivo" placeholder="Folga, feriado..."></div></div>
+    <div class="row2"><div class="field"><label>Início</label><input type="time" id="b-ini" value="00:00"></div><div class="field"><label>Fim</label><input type="time" id="b-fim" value="23:59"></div></div>
+    <button class="btn" id="b-add">Adicionar folga</button><div id="blist" style="margin-top:18px"></div>`;
+  const load=async()=>{const {data}=await sb.from('bloqueios').select('*').order('data',{ascending:false}).limit(60);const list=document.getElementById('blist');
+    list.innerHTML=(data&&data.length)?data.map(b=>`<div class="srv-item" style="display:flex;justify-content:space-between;align-items:center;padding:12px"><span><b style="color:var(--rose-deep)">${fmtData(b.data)}</b> &bull; ${String(b.hora_inicio).slice(0,5)}-${String(b.hora_fim).slice(0,5)}<br><span class="small">${esc(b.motivo||'')}</span></span><button data-id="${b.id}" style="padding:8px 12px;border-radius:30px;border:1px solid var(--gold-soft);background:#fff;color:var(--bad);cursor:pointer;font-size:.64rem;text-transform:uppercase">Remover</button></div>`).join(''):'<div class="empty">Nenhuma folga.</div>';
+    list.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{await sb.from('bloqueios').delete().eq('id',b.dataset.id);load();});};
+  document.getElementById('b-add').onclick=async()=>{const d=document.getElementById('b-data').value;if(!d){alert('Escolha a data.');return;}if(!uid){alert('Sem unidade.');return;}await sb.from('bloqueios').insert({unidade_id:uid,data:d,hora_inicio:document.getElementById('b-ini').value,hora_fim:document.getElementById('b-fim').value,motivo:document.getElementById('b-motivo').value||null});document.getElementById('b-data').value='';document.getElementById('b-motivo').value='';load();};
+  load();
+}
+
+// ================= BOOT =================
+const _to=(ms)=>new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms));
+async function boot(){
+  renderLang();
+  if(!configured){renderConfig();return;}
+  try{
+    const mod=await Promise.race([import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'),_to(8000)]);
+    sb=mod.createClient(CFG.url,CFG.key);
+    const probe=await Promise.race([sb.from('unidades').select('id').limit(1),_to(4000)]);
+    if(probe.error)throw probe.error;
+    DEMO=false;
+  }catch(e){DEMO=true;}
+  renderLang();
+  if(route==='admin')startAdmin();else startCliente();
+}
+boot();
+</script>
+</body>
+</html>
