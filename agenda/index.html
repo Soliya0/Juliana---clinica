@@ -106,6 +106,7 @@ a.txtlink{color:var(--rose);cursor:pointer}
   <div class="brand">Takeichi <span>&bull;</span><small>Beauty Esthetic</small></div>
   <div class="tb-right">
     <div class="lang" id="lang"></div>
+    <a class="link-mini" href="../" id="siteBtn">&larr; Site</a>
     <a class="link-mini" id="navBtn"></a>
   </div>
 </div>
@@ -135,7 +136,7 @@ async function mm(text,pair){const r=await fetch('https://api.mymemory.translate
 
 // ---------- i18n (lado da cliente) ----------
 const T = {
- pt:{team:'Área da equipe',back:'Voltar',min:'min',
+ pt:{team:'Área da equipe',bookview:'Agendamento',back:'Voltar',min:'min',
    serv_t:'Escolha o serviço',serv_s:'Toque no que você quer fazer.',
    day_t:'Escolha o dia e horário',day_s:'Veja os horários livres.',
    pick_day:'Selecione um dia acima.',closed:'Fechado nesse dia. Escolha outra data.',
@@ -150,7 +151,7 @@ const T = {
    dw:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
    cat:{'Fotodepilação':'Fotodepilação','Corporais':'Corporais','Faciais':'Faciais','Pacotes':'Pacotes'},
    demo_banner:'Modo prévia: dados de exemplo, nada é salvo. No site publicado funciona de verdade.'},
- jp:{team:'スタッフ',back:'戻る',min:'分',
+ jp:{team:'スタッフ',bookview:'予約',back:'戻る',min:'分',
    serv_t:'メニューを選ぶ',serv_s:'ご希望のメニューをお選びください。',
    day_t:'日付と時間を選ぶ',day_s:'空いている時間をご確認ください。',
    pick_day:'上から日付を選んでください。',closed:'この日はお休みです。別の日をお選びください。',
@@ -165,7 +166,7 @@ const T = {
    dw:['日','月','火','水','木','金','土'],
    cat:{'Fotodepilação':'光脱毛','Corporais':'ボディ','Faciais':'フェイシャル','Pacotes':'パッケージ'},
    demo_banner:'プレビュー：サンプルデータで、保存はされません。公開サイトでは実際に動作します。'},
- en:{team:'Staff',back:'Back',min:'min',
+ en:{team:'Staff',bookview:'Booking',back:'Back',min:'min',
    serv_t:'Choose a service',serv_s:'Tap what you would like to book.',
    day_t:'Choose a day and time',day_s:'See the available times.',
    pick_day:'Select a day above.',closed:'Closed on this day. Please pick another date.',
@@ -196,7 +197,7 @@ window.addEventListener('hashchange',()=>location.reload());
 function renderLang(){
   langBox.innerHTML = ['pt','jp','en'].map(l=>`<button data-l="${l}" class="${LANG===l?'on':''}">${l==='pt'?'PT':l==='jp'?'日本語':'EN'}</button>`).join('');
   langBox.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{LANG=b.dataset.l;localStorage.setItem('tk_lang',LANG);renderLang();if(route==='cliente'&&state.servicos.length)renderCliente();});
-  navBtn.textContent = route==='admin' ? 'Site' : t('team');
+  navBtn.textContent = route==='admin' ? t('bookview') : t('team');
 }
 
 // dados de exemplo (prévia)
