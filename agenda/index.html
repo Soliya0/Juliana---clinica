@@ -148,7 +148,7 @@ const T = {
    done_m:'Recebemos seu pedido de {s} no dia {d} às {h}. Vamos confirmar com você em breve.',
    demo_note:'(modo prévia: nada foi salvo)',novo:'Fazer outro agendamento',
    dw:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
-   cat:{'Fotodepilação':'Fotodepilação','Corporais':'Corporais','Faciais':'Faciais'},
+   cat:{'Fotodepilação':'Fotodepilação','Corporais':'Corporais','Faciais':'Faciais','Pacotes':'Pacotes'},
    demo_banner:'Modo prévia: dados de exemplo, nada é salvo. No site publicado funciona de verdade.'},
  jp:{team:'スタッフ',back:'戻る',min:'分',
    serv_t:'メニューを選ぶ',serv_s:'ご希望のメニューをお選びください。',
@@ -163,7 +163,7 @@ const T = {
    done_m:'{d} {h} の {s} のご予約を受け付けました。追ってご連絡いたします。',
    demo_note:'（プレビュー：保存されていません）',novo:'別の予約をする',
    dw:['日','月','火','水','木','金','土'],
-   cat:{'Fotodepilação':'光脱毛','Corporais':'ボディ','Faciais':'フェイシャル'},
+   cat:{'Fotodepilação':'光脱毛','Corporais':'ボディ','Faciais':'フェイシャル','Pacotes':'パッケージ'},
    demo_banner:'プレビュー：サンプルデータで、保存はされません。公開サイトでは実際に動作します。'},
  en:{team:'Staff',back:'Back',min:'min',
    serv_t:'Choose a service',serv_s:'Tap what you would like to book.',
@@ -178,7 +178,7 @@ const T = {
    done_m:'We received your request for {s} on {d} at {h}. We will confirm with you soon.',
    demo_note:'(preview mode: nothing was saved)',novo:'Make another booking',
    dw:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
-   cat:{'Fotodepilação':'Hair removal','Corporais':'Body','Faciais':'Facial'},
+   cat:{'Fotodepilação':'Hair removal','Corporais':'Body','Faciais':'Facial','Pacotes':'Packages'},
    demo_banner:'Preview mode: sample data, nothing is saved. The published site works for real.'}
 };
 const t = k => (T[LANG]&&T[LANG][k]!=null)?T[LANG][k]:T.pt[k];
@@ -422,7 +422,7 @@ function srvRow(s){
     <div class="row2" style="margin-bottom:8px"><input class="s-en" placeholder="Nome em inglês" value="${esc(s.nome_en||'')}"><input class="s-ja" placeholder="日本語" value="${esc(s.nome_ja||'')}"></div>
     <button class="s-trad" style="margin-bottom:10px;padding:8px 12px;border-radius:30px;border:1px solid var(--gold-soft);background:#fff;color:var(--rose-deep);cursor:pointer;font-size:.66rem;letter-spacing:.06em">🌐 Traduzir PT → EN / 日本語</button>
     <div class="inline" style="flex-wrap:wrap;gap:8px">
-      <select class="s-cat">${['Fotodepilação','Corporais','Faciais'].map(c=>`<option ${s.categoria===c?'selected':''}>${c}</option>`).join('')}</select>
+      <select class="s-cat">${['Fotodepilação','Corporais','Faciais','Pacotes'].map(c=>`<option ${s.categoria===c?'selected':''}>${c}</option>`).join('')}</select>
       <input class="s-dur" type="number" style="width:72px" value="${s.duracao_min}" title="min">
       <input class="s-preco" type="number" style="width:90px" value="${s.preco_yen}" title="¥">
       <span class="inline" style="gap:3px"><input class="s-desc" type="number" min="0" max="100" style="width:58px" value="${s.desconto_percent||0}" title="desconto %"><span class="small">% off</span></span>

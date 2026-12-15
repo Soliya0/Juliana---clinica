@@ -333,7 +333,8 @@ const yen = n => '¥'+Number(n).toLocaleString('ja-JP');
 const CATLABEL = {
   'Fotodepilação':{pt:'Fotodepilação',jp:'光脱毛',en:'Hair removal'},
   'Corporais':{pt:'Corporais',jp:'ボディ',en:'Body'},
-  'Faciais':{pt:'Faciais',jp:'フェイシャル',en:'Facial'}
+  'Faciais':{pt:'Faciais',jp:'フェイシャル',en:'Facial'},
+  'Pacotes':{pt:'Pacotes',jp:'パッケージ',en:'Packages'}
 };
 const DEMO_SERVICOS=[
   {categoria:'Fotodepilação',nome:'Axilas',nome_en:'Underarms',nome_ja:'わき',duracao_min:30,preco_yen:3000,desconto_percent:0},
@@ -364,7 +365,7 @@ function renderLang(){
 function renderMenu(){
   const box=document.getElementById('menuBody');
   const list = SERVICOS && SERVICOS.length ? SERVICOS : DEMO_SERVICOS;
-  const order=['Fotodepilação','Corporais','Faciais'];
+  const order=['Fotodepilação','Corporais','Faciais','Pacotes'];
   const cats=[...new Set(list.map(s=>s.categoria))].sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib);});
   box.innerHTML=`<div class="menu-cols">${cats.map(c=>`
     <div class="menu-block">
