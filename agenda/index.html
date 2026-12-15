@@ -131,6 +131,7 @@ const yen = n => '¥'+Number(n).toLocaleString('ja-JP');
 const toMin = t => { const p=String(t).split(':'); return (+p[0])*60+(+p[1]); };
 const toHHMM = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const fmtData = iso => { const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; };
+async function mm(text,pair){const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair='+encodeURIComponent(pair));const j=await r.json();return (j&&j.responseData&&j.responseData.translatedText)||text;}
 
 // ---------- i18n (lado da cliente) ----------
 const T = {
@@ -419,6 +420,7 @@ function srvRow(s){
   return `<div class="srv-item" data-id="${s.id}">
     <div class="field" style="margin-bottom:8px"><label>Nome (PT)</label><input class="s-nome" value="${esc(s.nome)}"></div>
     <div class="row2" style="margin-bottom:8px"><input class="s-en" placeholder="Nome em inglês" value="${esc(s.nome_en||'')}"><input class="s-ja" placeholder="日本語" value="${esc(s.nome_ja||'')}"></div>
+    <button class="s-trad" style="margin-bottom:10px;padding:8px 12px;border-radius:30px;border:1px solid var(--gold-soft);background:#fff;color:var(--rose-deep);cursor:pointer;font-size:.66rem;letter-spacing:.06em">🌐 Traduzir PT → EN / 日本語</button>
     <div class="inline" style="flex-wrap:wrap;gap:8px">
       <select class="s-cat">${['Fotodepilação','Corporais','Faciais'].map(c=>`<option ${s.categoria===c?'selected':''}>${c}</option>`).join('')}</select>
       <input class="s-dur" type="number" style="width:72px" value="${s.duracao_min}" title="min">
@@ -433,6 +435,8 @@ function srvRow(s){
 }
 function bindSrv(){
   document.querySelectorAll('.srv-item').forEach(it=>{const id=it.dataset.id;
+    const tb=it.querySelector('.s-trad');
+    if(tb)tb.onclick=async()=>{const pt=it.querySelector('.s-nome').value.trim();if(!pt){alert('Digite o nome em português primeiro.');return;}tb.disabled=true;tb.textContent='Traduzindo...';try{const en=await mm(pt,'pt|en');const ja=await mm(pt,'pt|ja');it.querySelector('.s-en').value=en;it.querySelector('.s-ja').value=ja;tb.textContent='Traduzido! Agora clique em Salvar';}catch(e){tb.textContent='Erro ao traduzir, tente de novo';}tb.disabled=false;setTimeout(()=>tb.textContent='🌐 Traduzir PT → EN / 日本語',3000);};
     it.querySelector('.s-save').onclick=async()=>{await sb.from('servicos').update({nome:it.querySelector('.s-nome').value,nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked}).eq('id',id);it.querySelector('.s-save').textContent='Salvo!';setTimeout(()=>it.querySelector('.s-save').textContent='Salvar',1200);};
     it.querySelector('.s-del').onclick=async()=>{if(confirm('Excluir?')){await sb.from('servicos').delete().eq('id',id);tabServicos();}};
   });
