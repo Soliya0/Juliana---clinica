@@ -396,7 +396,14 @@ function precoHTML(s){return s.desconto_percent>0?`<span class="old">${yen(s.pre
 
 function setLang(lang){
   LANG=lang; localStorage.setItem('tk_lang',lang);
-  document.querySelectorAll('[data-pt]').forEach(el=>{const t=el.getAttribute('data-'+lang);if(t!=null)el.textContent=t;});
+  document.querySelectorAll('[data-pt]').forEach(el=>{
+    const t=el.getAttribute('data-'+lang); if(t==null)return;
+    if(el.querySelector('[data-pt]')){
+      let set=false;
+      el.childNodes.forEach(n=>{if(n.nodeType===3){if(!set){n.nodeValue=t;set=true;}else n.nodeValue='';}});
+      if(!set)el.insertBefore(document.createTextNode(t),el.firstChild);
+    } else { el.textContent=t; }
+  });
   document.documentElement.lang = lang==='jp'?'ja':lang==='en'?'en':'pt-BR';
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
   renderMenu();
