@@ -138,9 +138,9 @@ async function mm(text,pair){const r=await fetch('https://api.mymemory.translate
 const T = {
  pt:{team:'Área da equipe',bookview:'Agendamento',back:'Voltar',min:'min',
    serv_t:'Escolha o serviço',serv_s:'Toque no que você quer fazer.',
-   day_t:'Escolha o dia e horário',day_s:'Veja os horários livres.',
-   pick_day:'Selecione um dia acima.',closed:'Fechado nesse dia. Escolha outra data.',
-   no_slots:'Sem horários livres nesse dia. Tente outra data.',searching:'Buscando horários...',
+   day_t:'Escolha o dia e o horário',day_s:'Veja os horários livres.',
+   pick_day:'Selecione um dia acima.',closed:'Fechado neste dia. Escolha outra data.',
+   no_slots:'Sem horários livres neste dia. Tente outra data.',searching:'Buscando horários...',
    almost:'Quase lá',your_data:'Seus dados',
    r_serv:'Serviço',r_data:'Data',r_hora:'Horário',r_valor:'Valor',
    nome:'Nome completo',contato:'Telefone / WhatsApp',obs:'Observação (opcional)',
@@ -150,7 +150,7 @@ const T = {
    demo_note:'(modo prévia: nada foi salvo)',novo:'Fazer outro agendamento',
    dw:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
    cat:{'Fotodepilação':'Fotodepilação','Corporais':'Corporais','Faciais':'Faciais','Pacotes':'Pacotes'},
-   demo_banner:'Modo prévia: dados de exemplo, nada é salvo. No site publicado funciona de verdade.'},
+   demo_banner:'Modo prévia: dados de exemplo, nada é salvo. No site publicado, os agendamentos são registrados.'},
  jp:{team:'スタッフ',bookview:'予約',back:'戻る',min:'分',
    serv_t:'メニューを選ぶ',serv_s:'ご希望のメニューをお選びください。',
    day_t:'日付と時間を選ぶ',day_s:'空いている時間をご確認ください。',
@@ -215,7 +215,7 @@ function renderConfig(){
   navBtn.classList.add('hide');
   app.innerHTML = `<div class="banner">Tela de configuração (uma vez só).</div>
     <h2 class="title">Conectar o Supabase</h2>
-    <div class="field"><label>Project URL</label><input id="c-url" placeholder="https://xxxxx.supabase.co"></div>
+    <div class="field"><label>URL do projeto</label><input id="c-url" placeholder="https://xxxxx.supabase.co"></div>
     <div class="field"><label>Chave pública</label><input id="c-key" placeholder="sb_publishable_..."></div>
     <button class="btn" id="c-save">Salvar</button>`;
   document.getElementById('c-save').onclick=()=>{const u=document.getElementById('c-url').value.trim(),k=document.getElementById('c-key').value.trim();if(!u||!k){alert('Preencha as duas.');return;}localStorage.setItem('tk_sb_url',u);localStorage.setItem('tk_sb_key',k);location.reload();};
@@ -339,13 +339,13 @@ async function enviar(){
 
 // ================= ADMIN (PT) =================
 async function startAdmin(){
-  if(DEMO){app.innerHTML='<div class="banner">O painel da equipe só funciona no site publicado (precisa conectar no banco pra fazer login).</div>';return;}
+  if(DEMO){app.innerHTML='<div class="banner">O painel da equipe só funciona no site publicado (é necessário conectar-se ao banco de dados para entrar).</div>';return;}
   const {data:{session}}=await sb.auth.getSession();
   if(!session){renderLogin();return;}
   renderAdmin();
 }
 function renderLogin(){
-  app.innerHTML=`<h2 class="title">Entrar</h2><p class="muted">Acesso só da Takeichi.</p>
+  app.innerHTML=`<h2 class="title">Entrar</h2><p class="muted">Acesso exclusivo da equipe Takeichi.</p>
     <div class="field"><label>Email</label><input id="l-email" type="email"></div>
     <div class="field"><label>Senha</label><input id="l-senha" type="password"></div>
     <button class="btn" id="l-btn">Entrar</button><p class="small" id="l-msg"></p>`;
@@ -371,9 +371,9 @@ async function tabAgenda(){
   const unis=u.data||[],servs=s.data||[];const hoje=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   body.innerHTML=`<button class="btn" id="a-novo" style="margin-bottom:14px">+ Novo agendamento (manual)</button>
     <div id="a-form" class="hide" style="background:var(--white);border:1px solid rgba(195,160,106,.25);border-radius:14px;padding:16px;margin-bottom:16px">
-      <div class="small" style="margin-bottom:10px">Pra encaixar quem marcou por fora. O horário fica bloqueado pras clientes.</div>
+      <div class="small" style="margin-bottom:10px">Para incluir agendamentos feitos por outros canais. O horário fica bloqueado para as clientes.</div>
       ${unis.length>1?`<div class="field"><label>Unidade</label><select id="m-uni">${unis.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select></div>`:`<input type="hidden" id="m-uni" value="${unis[0]?.id||''}">`}
-      <div class="field"><label>Serviço</label><select id="m-serv">${servs.map(x=>`<option value="${x.id}">${esc(x.nome)} (${x.duracao_min}min)</option>`).join('')}</select></div>
+      <div class="field"><label>Serviço</label><select id="m-serv">${servs.map(x=>`<option value="${x.id}">${esc(x.nome)} (${x.duracao_min} min)</option>`).join('')}</select></div>
       <div class="row2"><div class="field"><label>Data</label><input type="date" id="m-data" value="${hoje}"></div><div class="field"><label>Hora</label><input type="time" id="m-hora" step="900"></div></div>
       <div class="field"><label>Nome da cliente</label><input id="m-nome"></div>
       <div class="field"><label>Contato (opcional)</label><input id="m-contato"></div>
@@ -468,8 +468,8 @@ function bindSrv(){
   document.querySelectorAll('.srv-item').forEach(it=>{const id=it.dataset.id;
     bindPackage(it);
     const tb=it.querySelector('.s-trad');
-    if(tb)tb.onclick=async()=>{const pt=it.querySelector('.s-nome').value.trim();if(!pt){alert('Digite o nome em português primeiro.');return;}tb.disabled=true;tb.textContent='Traduzindo...';try{const en=await mm(pt,'pt|en');const ja=await mm(pt,'pt|ja');it.querySelector('.s-en').value=en;it.querySelector('.s-ja').value=ja;tb.textContent='Traduzido! Agora clique em Salvar';}catch(e){tb.textContent='Erro ao traduzir, tente de novo';}tb.disabled=false;setTimeout(()=>tb.textContent='🌐 Traduzir PT → EN / 日本語',3000);};
-    it.querySelector('.s-save').onclick=async()=>{const btn=it.querySelector('.s-save');if(btn.disabled)return;const payload={nome:it.querySelector('.s-nome').value.trim(),nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked};payload.pacote_componentes=payload.categoria==='Pacotes'?JSON.parse(it.querySelector('.s-package').dataset.components||'[]'):[];if(payload.categoria==='Pacotes'&&id==='draft'&&!payload.pacote_componentes.length){alert('Selecione os procedimentos do pacote.');return;}if(!payload.nome||!Number.isInteger(payload.duracao_min)||payload.duracao_min<=0||!Number.isInteger(payload.preco_yen)||payload.preco_yen<=0||payload.desconto_percent<0||payload.desconto_percent>100){alert('Preencha nome, duração e preço válidos.');return;}btn.disabled=true;it.querySelector('.s-del').disabled=true;try{const {error}=id==='draft'?await sb.from('servicos').insert({...payload,ordem:999}):await sb.from('servicos').update(payload).eq('id',id);if(error)throw error;if(id==='draft'){await tabServicos();return;}btn.textContent='Salvo!';setTimeout(()=>btn.textContent='Salvar',1200);}catch(e){alert('Não foi possível salvar: '+e.message);}finally{btn.disabled=false;it.querySelector('.s-del').disabled=false;}};
+    if(tb)tb.onclick=async()=>{const pt=it.querySelector('.s-nome').value.trim();if(!pt){alert('Digite o nome em português primeiro.');return;}tb.disabled=true;tb.textContent='Traduzindo...';try{const en=await mm(pt,'pt|en');const ja=await mm(pt,'pt|ja');it.querySelector('.s-en').value=en;it.querySelector('.s-ja').value=ja;tb.textContent='Traduzido! Agora, clique em Salvar.';}catch(e){tb.textContent='Erro ao traduzir. Tente novamente.';}tb.disabled=false;setTimeout(()=>tb.textContent='🌐 Traduzir PT → EN / 日本語',3000);};
+    it.querySelector('.s-save').onclick=async()=>{const btn=it.querySelector('.s-save');if(btn.disabled)return;const payload={nome:it.querySelector('.s-nome').value.trim(),nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked};payload.pacote_componentes=payload.categoria==='Pacotes'?JSON.parse(it.querySelector('.s-package').dataset.components||'[]'):[];if(payload.categoria==='Pacotes'&&id==='draft'&&!payload.pacote_componentes.length){alert('Selecione os procedimentos do pacote.');return;}if(!payload.nome||!Number.isInteger(payload.duracao_min)||payload.duracao_min<=0||!Number.isInteger(payload.preco_yen)||payload.preco_yen<=0||payload.desconto_percent<0||payload.desconto_percent>100){alert('Preencha o nome, a duração e o preço com valores válidos.');return;}btn.disabled=true;it.querySelector('.s-del').disabled=true;try{const {error}=id==='draft'?await sb.from('servicos').insert({...payload,ordem:999}):await sb.from('servicos').update(payload).eq('id',id);if(error)throw error;if(id==='draft'){await tabServicos();return;}btn.textContent='Salvo!';setTimeout(()=>btn.textContent='Salvar',1200);}catch(e){alert('Não foi possível salvar: '+e.message);}finally{btn.disabled=false;it.querySelector('.s-del').disabled=false;}};
     it.querySelector('.s-del').onclick=async()=>{if(id==='draft'){it.remove();document.getElementById('add').disabled=false;return;}if(confirm('Excluir?')){const {error}=await sb.from('servicos').delete().eq('id',id);if(error){alert('Não foi possível excluir: '+error.message);return;}tabServicos();}};
   });
 }
@@ -493,7 +493,7 @@ async function tabBloqueios(){
   const body=document.getElementById('tabbody');
   const u=await sb.from('unidades').select('*').eq('ativo',true).order('ordem');
   const uid=(u.data&&u.data[0])?u.data[0].id:null;
-  body.innerHTML=`<div class="banner">Folgas bloqueiam um dia inteiro (00:00 a 23:59) ou uma faixa de horário (almoço).</div>
+  body.innerHTML=`<div class="banner">Folgas bloqueiam um dia inteiro (00:00 às 23:59) ou uma faixa de horário (almoço).</div>
     <div class="row2"><div class="field"><label>Data</label><input type="date" id="b-data"></div><div class="field"><label>Motivo</label><input id="b-motivo" placeholder="Folga, feriado..."></div></div>
     <div class="row2"><div class="field"><label>Início</label><input type="time" id="b-ini" value="00:00"></div><div class="field"><label>Fim</label><input type="time" id="b-fim" value="23:59"></div></div>
     <button class="btn" id="b-add">Adicionar folga</button><div id="blist" style="margin-top:18px"></div>`;
