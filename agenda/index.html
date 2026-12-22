@@ -141,7 +141,7 @@ const T = {
    day_t:'Escolha o dia e o horário',day_s:'Veja os horários livres.',
    pick_day:'Selecione um dia acima.',closed:'Fechado neste dia. Escolha outra data.',
    no_slots:'Sem horários livres neste dia. Tente outra data.',searching:'Buscando horários...',
-   almost:'Quase lá',your_data:'Seus dados',
+   almost:'Quase lá!',your_data:'Seus dados',
    r_serv:'Serviço',r_data:'Data',r_hora:'Horário',r_valor:'Valor',
    nome:'Nome completo',contato:'Telefone / WhatsApp',obs:'Observação (opcional)',
    confirm:'Confirmar agendamento',sending:'Enviando...',
@@ -470,7 +470,7 @@ function bindSrv(){
     const tb=it.querySelector('.s-trad');
     if(tb)tb.onclick=async()=>{const pt=it.querySelector('.s-nome').value.trim();if(!pt){alert('Digite o nome em português primeiro.');return;}tb.disabled=true;tb.textContent='Traduzindo...';try{const en=await mm(pt,'pt|en');const ja=await mm(pt,'pt|ja');it.querySelector('.s-en').value=en;it.querySelector('.s-ja').value=ja;tb.textContent='Traduzido! Agora, clique em Salvar.';}catch(e){tb.textContent='Erro ao traduzir. Tente novamente.';}tb.disabled=false;setTimeout(()=>tb.textContent='🌐 Traduzir PT → EN / 日本語',3000);};
     it.querySelector('.s-save').onclick=async()=>{const btn=it.querySelector('.s-save');if(btn.disabled)return;const payload={nome:it.querySelector('.s-nome').value.trim(),nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked};payload.pacote_componentes=payload.categoria==='Pacotes'?JSON.parse(it.querySelector('.s-package').dataset.components||'[]'):[];if(payload.categoria==='Pacotes'&&id==='draft'&&!payload.pacote_componentes.length){alert('Selecione os procedimentos do pacote.');return;}if(!payload.nome||!Number.isInteger(payload.duracao_min)||payload.duracao_min<=0||!Number.isInteger(payload.preco_yen)||payload.preco_yen<=0||payload.desconto_percent<0||payload.desconto_percent>100){alert('Preencha o nome, a duração e o preço com valores válidos.');return;}btn.disabled=true;it.querySelector('.s-del').disabled=true;try{const {error}=id==='draft'?await sb.from('servicos').insert({...payload,ordem:999}):await sb.from('servicos').update(payload).eq('id',id);if(error)throw error;if(id==='draft'){await tabServicos();return;}btn.textContent='Salvo!';setTimeout(()=>btn.textContent='Salvar',1200);}catch(e){alert('Não foi possível salvar: '+e.message);}finally{btn.disabled=false;it.querySelector('.s-del').disabled=false;}};
-    it.querySelector('.s-del').onclick=async()=>{if(id==='draft'){it.remove();document.getElementById('add').disabled=false;return;}if(confirm('Excluir?')){const {error}=await sb.from('servicos').delete().eq('id',id);if(error){alert('Não foi possível excluir: '+error.message);return;}tabServicos();}};
+    it.querySelector('.s-del').onclick=async()=>{if(id==='draft'){it.remove();document.getElementById('add').disabled=false;return;}if(confirm('Deseja excluir este serviço?')){const {error}=await sb.from('servicos').delete().eq('id',id);if(error){alert('Não foi possível excluir: '+error.message);return;}tabServicos();}};
   });
 }
 
