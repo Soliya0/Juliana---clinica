@@ -414,7 +414,7 @@ async function tabServicos(){
   const body=document.getElementById('tabbody');
   const {data}=await sb.from('servicos').select('*').order('ordem');
   body.innerHTML=`<button class="btn" id="add" style="margin-bottom:16px">+ Novo serviço</button><div id="slist">${(data||[]).map(srvRow).join('')}</div>`;
-  document.getElementById('add').onclick=async()=>{await sb.from('servicos').insert({categoria:'Corporais',nome:'Novo serviço',duracao_min:60,preco_yen:0,ativo:true,ordem:999});tabServicos();};
+  document.getElementById('add').onclick=async()=>{const btn=document.getElementById('add');btn.disabled=true;btn.textContent='Adicionando...';try{const {data,error}=await sb.from('servicos').insert({categoria:'Corporais',nome:'Novo serviço',duracao_min:60,preco_yen:0,ativo:false,ordem:999}).select('id').single();if(error)throw error;await tabServicos();const row=document.querySelector('.srv-item[data-id="'+data.id+'"]');if(row){row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('.s-nome').focus();row.querySelector('.s-nome').select();}}catch(e){alert('Não foi possível adicionar o serviço: '+(e.message||'Erro desconhecido'));}finally{btn.disabled=false;btn.textContent='+ Novo serviço';}};
   bindSrv();
 }
 function srvRow(s){
@@ -438,8 +438,8 @@ function bindSrv(){
   document.querySelectorAll('.srv-item').forEach(it=>{const id=it.dataset.id;
     const tb=it.querySelector('.s-trad');
     if(tb)tb.onclick=async()=>{const pt=it.querySelector('.s-nome').value.trim();if(!pt){alert('Digite o nome em português primeiro.');return;}tb.disabled=true;tb.textContent='Traduzindo...';try{const en=await mm(pt,'pt|en');const ja=await mm(pt,'pt|ja');it.querySelector('.s-en').value=en;it.querySelector('.s-ja').value=ja;tb.textContent='Traduzido! Agora clique em Salvar';}catch(e){tb.textContent='Erro ao traduzir, tente de novo';}tb.disabled=false;setTimeout(()=>tb.textContent='🌐 Traduzir PT → EN / 日本語',3000);};
-    it.querySelector('.s-save').onclick=async()=>{await sb.from('servicos').update({nome:it.querySelector('.s-nome').value,nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked}).eq('id',id);it.querySelector('.s-save').textContent='Salvo!';setTimeout(()=>it.querySelector('.s-save').textContent='Salvar',1200);};
-    it.querySelector('.s-del').onclick=async()=>{if(confirm('Excluir?')){await sb.from('servicos').delete().eq('id',id);tabServicos();}};
+    it.querySelector('.s-save').onclick=async()=>{const {error}=await sb.from('servicos').update({nome:it.querySelector('.s-nome').value,nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked}).eq('id',id);if(error){alert('Não foi possível salvar: '+error.message);return;}it.querySelector('.s-save').textContent='Salvo!';setTimeout(()=>it.querySelector('.s-save').textContent='Salvar',1200);};
+    it.querySelector('.s-del').onclick=async()=>{if(confirm('Excluir?')){const {error}=await sb.from('servicos').delete().eq('id',id);if(error){alert('Não foi possível excluir: '+error.message);return;}tabServicos();}};
   });
 }
 
