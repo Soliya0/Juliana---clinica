@@ -368,7 +368,7 @@ async function renderAdmin(){
 async function tabAgenda(){
   const body=document.getElementById('tabbody');
   const [u,s]=await Promise.all([sb.from('unidades').select('*').eq('ativo',true).order('ordem'),sb.from('servicos').select('*').eq('ativo',true).order('ordem')]);
-  const unis=u.data||[],servs=s.data||[];const hoje=new Date().toISOString().slice(0,10);
+  const unis=u.data||[],servs=s.data||[];const hoje=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   body.innerHTML=`<button class="btn" id="a-novo" style="margin-bottom:14px">+ Novo agendamento (manual)</button>
     <div id="a-form" class="hide" style="background:var(--white);border:1px solid rgba(195,160,106,.25);border-radius:14px;padding:16px;margin-bottom:16px">
       <div class="small" style="margin-bottom:10px">Pra encaixar quem marcou por fora. O horário fica bloqueado pras clientes.</div>
@@ -380,9 +380,24 @@ async function tabAgenda(){
       <div class="btn-row"><button class="btn" id="m-salvar">Salvar</button><button class="btn btn-ghost" id="m-cancelar">Cancelar</button></div>
     </div>
     <div class="field"><label>Data</label><input type="date" id="a-data" value="${hoje}"></div>
-    <div id="aglist"></div>`;
+    <div id="a-cal" style="margin-bottom:16px"></div><div id="aglist"></div>`;
+  let month=document.getElementById('a-data').value.slice(0,7),calVersion=0;
+  const calendar=async()=>{
+    const version=++calVersion, cal=document.getElementById('a-cal');if(!cal)return;
+    const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),next=new Date(y,m,1);
+    const key=(d)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const {data,error}=await sb.from('agendamentos').select('data').gte('data',key(first)).lt('data',key(next)).neq('status','cancelado');
+    if(version!==calVersion||!cal.isConnected)return;
+    const counts={};for(const a of data||[])counts[a.data]=(counts[a.data]||0)+1;
+    const selected=document.getElementById('a-data').value;
+    cal.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0"><button class="btn btn-ghost" id="cal-prev" style="width:auto;padding:8px 14px" aria-label="Mês anterior">‹</button><strong>'+first.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+'</strong><button class="btn btn-ghost" id="cal-next" style="width:auto;padding:8px 14px" aria-label="Próximo mês">›</button></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">'+['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>'<span class="small" style="text-align:center">'+x+'</span>').join('')+'<span></span>'.repeat(first.getDay())+Array.from({length:days},(_,i)=>{const d=key(new Date(y,m-1,i+1)),n=counts[d]||0;return '<button data-day="'+d+'" aria-label="'+d+(error?'':', '+n+' atendimentos')+'" style="min-height:48px;padding:4px 0;border:1px solid var(--gold-soft);border-radius:8px;cursor:pointer;background:'+(d===selected?'var(--rose)':n?'#f7e6e6':'var(--white)')+';color:'+(d===selected?'#fff':'inherit')+'">'+(i+1)+'<span style="display:block;font-size:10px;min-height:12px">'+(n?n+' atend.':'')+'</span></button>';}).join('')+'</div>'+(error?'<p class="small">Não foi possível carregar os totais.</p>':'<p class="small">Dias destacados têm atendimentos. Selecione uma data para ver os detalhes.</p>');
+    const move=(delta)=>{month=key(new Date(y,m-1+delta,1)).slice(0,7);calendar();};
+    cal.querySelector('#cal-prev').onclick=()=>move(-1);cal.querySelector('#cal-next').onclick=()=>move(1);
+    cal.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{document.getElementById('a-data').value=b.dataset.day;document.getElementById('m-data').value=b.dataset.day;load();});
+  };
   const load=async()=>{
     const d=document.getElementById('a-data').value;
+    month=d.slice(0,7);calendar();
     const list=document.getElementById('aglist');list.innerHTML='<div class="spin">...</div>';
     const {data,error}=await sb.from('agendamentos').select('*, servicos(nome,preco_yen,desconto_percent)').eq('data',d).neq('status','cancelado').order('hora');
     if(error){list.innerHTML='<div class="empty">Erro.</div>';return;}
