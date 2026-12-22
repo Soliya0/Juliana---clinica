@@ -137,7 +137,7 @@ async function mm(text,pair){const r=await fetch('https://api.mymemory.translate
 // ---------- i18n (lado da cliente) ----------
 const T = {
  pt:{team:'Área da equipe',bookview:'Agendamento',back:'Voltar',min:'min',
-   serv_t:'Escolha o serviço',serv_s:'Toque no que você quer fazer.',
+   serv_t:'Escolha o serviço',serv_s:'Selecione o procedimento desejado.',
    day_t:'Escolha o dia e o horário',day_s:'Veja os horários livres.',
    pick_day:'Selecione um dia acima.',closed:'Fechado neste dia. Escolha outra data.',
    no_slots:'Sem horários livres neste dia. Tente outra data.',searching:'Buscando horários...',
@@ -146,28 +146,28 @@ const T = {
    nome:'Nome completo',contato:'Telefone / WhatsApp',obs:'Observação (opcional)',
    confirm:'Confirmar agendamento',sending:'Enviando...',
    done_t:'Agendamento recebido!',
-   done_m:'Recebemos seu pedido de {s} no dia {d} às {h}. Vamos confirmar com você em breve.',
+   done_m:'Recebemos sua solicitação de agendamento para {s}, no dia {d}, às {h}. Entraremos em contato em breve para confirmar.',
    demo_note:'(modo prévia: nada foi salvo)',novo:'Fazer outro agendamento',
    dw:['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],
    cat:{'Fotodepilação':'Fotodepilação','Corporais':'Corporais','Faciais':'Faciais','Pacotes':'Pacotes'},
    demo_banner:'Modo prévia: dados de exemplo, nada é salvo. No site publicado, os agendamentos são registrados.'},
  jp:{team:'スタッフ',bookview:'予約',back:'戻る',min:'分',
    serv_t:'メニューを選ぶ',serv_s:'ご希望のメニューをお選びください。',
-   day_t:'日付と時間を選ぶ',day_s:'空いている時間をご確認ください。',
+   day_t:'ご希望の日時を選ぶ',day_s:'空き時間をご確認ください。',
    pick_day:'上から日付を選んでください。',closed:'この日はお休みです。別の日をお選びください。',
    no_slots:'この日は空きがありません。別の日をお試しください。',searching:'空き時間を確認中...',
    almost:'あと少し',your_data:'お客様情報',
    r_serv:'メニュー',r_data:'日付',r_hora:'時間',r_valor:'料金',
-   nome:'お名前',contato:'電話 / WhatsApp',obs:'メモ（任意）',
-   confirm:'予約する',sending:'送信中...',
-   done_t:'ご予約を受け付けました',
-   done_m:'{d} {h} の {s} のご予約を受け付けました。追ってご連絡いたします。',
+   nome:'お名前',contato:'電話番号 / WhatsApp',obs:'メモ（任意）',
+   confirm:'予約を申し込む',sending:'送信中...',
+   done_t:'ご予約リクエストを受け付けました',
+   done_m:'{d} {h}の「{s}」のご予約リクエストを受け付けました。ご予約確定については、改めてご連絡いたします。',
    demo_note:'（プレビュー：保存されていません）',novo:'別の予約をする',
    dw:['日','月','火','水','木','金','土'],
    cat:{'Fotodepilação':'光脱毛','Corporais':'ボディ','Faciais':'フェイシャル','Pacotes':'パッケージ'},
-   demo_banner:'プレビュー：サンプルデータで、保存はされません。公開サイトでは実際に動作します。'},
+   demo_banner:'プレビュー：サンプルデータで、保存はされません。公開サイトでは予約情報が保存されます。'},
  en:{team:'Staff',bookview:'Booking',back:'Back',min:'min',
-   serv_t:'Choose a service',serv_s:'Tap what you would like to book.',
+   serv_t:'Choose a service',serv_s:'Select your preferred treatment.',
    day_t:'Choose a day and time',day_s:'See the available times.',
    pick_day:'Select a day above.',closed:'Closed on this day. Please pick another date.',
    no_slots:'No free times on this day. Please try another date.',searching:'Checking times...',
@@ -176,11 +176,11 @@ const T = {
    nome:'Full name',contato:'Phone / WhatsApp',obs:'Note (optional)',
    confirm:'Confirm booking',sending:'Sending...',
    done_t:'Booking received!',
-   done_m:'We received your request for {s} on {d} at {h}. We will confirm with you soon.',
+   done_m:'We have received your appointment request for {s} on {d} at {h}. We will contact you shortly to confirm.',
    demo_note:'(preview mode: nothing was saved)',novo:'Make another booking',
    dw:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
    cat:{'Fotodepilação':'Hair removal','Corporais':'Body','Faciais':'Facial','Pacotes':'Packages'},
-   demo_banner:'Preview mode: sample data, nothing is saved. The published site works for real.'}
+   demo_banner:'Preview mode: sample data, nothing is saved. Appointments are saved on the live site.'}
 };
 const t = k => (T[LANG]&&T[LANG][k]!=null)?T[LANG][k]:T.pt[k];
 const sName = s => LANG==='en'?(s.nome_en||s.nome):LANG==='jp'?(s.nome_ja||s.nome):s.nome;
@@ -203,12 +203,12 @@ function renderLang(){
 // dados de exemplo (prévia)
 const DEMO_UNIDADES=[{id:'d1',nome:'Takeichi',cidade:'Hekinan-shi',ativo:true}];
 const DEMO_SERVICOS=[
-  {id:'s1',categoria:'Fotodepilação',nome:'Axilas',nome_en:'Underarms',nome_ja:'わき',duracao_min:30,preco_yen:3000,desconto_percent:0},
+  {id:'s1',categoria:'Fotodepilação',nome:'Axilas',nome_en:'Underarms',nome_ja:'両ワキ',duracao_min:30,preco_yen:3000,desconto_percent:0},
   {id:'s2',categoria:'Fotodepilação',nome:'Perna inteira',nome_en:'Full leg',nome_ja:'脚全体',duracao_min:45,preco_yen:12000,desconto_percent:30},
-  {id:'s3',categoria:'Corporais',nome:'Massagem 60 min',nome_en:'Massage 60 min',nome_ja:'マッサージ 60分',duracao_min:60,preco_yen:8000,desconto_percent:0},
-  {id:'s4',categoria:'Corporais',nome:'Harmonização de glúteo',nome_en:'Glute harmonization',nome_ja:'ヒップアップ',duracao_min:60,preco_yen:20000,desconto_percent:40},
-  {id:'s5',categoria:'Faciais',nome:'Fototerapia facial',nome_en:'Facial phototherapy',nome_ja:'フォトフェイシャル',duracao_min:60,preco_yen:6000,desconto_percent:0},
-  {id:'s6',categoria:'Faciais',nome:'Limpeza de pele',nome_en:'Deep skin cleansing',nome_ja:'毛穴洗浄',duracao_min:60,preco_yen:8000,desconto_percent:0}
+  {id:'s3',categoria:'Corporais',nome:'Massagem 60 min',nome_en:'60-minute massage',nome_ja:'マッサージ（60分）',duracao_min:60,preco_yen:8000,desconto_percent:0},
+  {id:'s4',categoria:'Corporais',nome:'Harmonização de glúteo',nome_en:'Glute contouring',nome_ja:'ヒップラインケア',duracao_min:60,preco_yen:20000,desconto_percent:40},
+  {id:'s5',categoria:'Faciais',nome:'Fototerapia facial',nome_en:'Facial light therapy',nome_ja:'光フェイシャル',duracao_min:60,preco_yen:6000,desconto_percent:0},
+  {id:'s6',categoria:'Faciais',nome:'Limpeza de pele',nome_en:'Deep facial cleansing',nome_ja:'フェイシャルクレンジング',duracao_min:60,preco_yen:8000,desconto_percent:0}
 ];
 
 function renderConfig(){
