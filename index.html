@@ -186,6 +186,8 @@ footer .copy{font-size:.68rem;letter-spacing:.1em;color:rgba(231,201,202,.5);bor
 }
 @media(max-width:560px){.wrap{padding:0 22px}nav{padding:14px 22px}.scroll-cue{display:none}.difer-grid{grid-template-columns:1fr}.btn-ghost{margin-left:0;margin-top:14px}.menu-block{padding:30px 24px}}
 @media(max-width:900px){.hero{min-height:100svh;isolation:isolate;background:#443531}.hero-bg{position:absolute;inset:0;overflow:hidden;transform:translateZ(0)}.hero-bg img{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 18%;animation:none;transform:none}.hero-inner{padding-top:120px;padding-bottom:64px}}
+
+@media(max-width:900px){nav .nav-links:not(.open){display:none!important;visibility:hidden;pointer-events:none}nav .nav-links.open{display:flex!important;visibility:visible;background:#fffdfb;color:var(--ink)}nav .nav-links.open a,nav:not(.scrolled) .nav-links.open a{color:#302421!important}nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}nav.scrolled{background:#f7f1ec}nav:not(.scrolled){background:rgba(43,35,32,.38)}.hero-bg{transform:none!important}.hero-bg img{transform:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -433,8 +435,8 @@ function renderMenu(){
 const nav=document.getElementById('nav');
 window.addEventListener('scroll',()=>nav.classList.toggle('scrolled',window.scrollY>40));
 const menuBtn=document.getElementById('menuBtn'),navLinks=document.getElementById('navLinks');
-menuBtn.addEventListener('click',()=>navLinks.classList.toggle('open'));
-navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLinks.classList.remove('open')));
+menuBtn.setAttribute('aria-expanded','false');menuBtn.addEventListener('click',()=>{const open=navLinks.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));});
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}));
 const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');obs.unobserve(e.target);}}),{threshold:.1});
 document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 
