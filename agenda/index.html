@@ -425,9 +425,11 @@ async function tabAgenda(){
   document.getElementById('a-data').onchange=load;load();
 }
 
+let packageCatalog=[];
 async function tabServicos(){
   const body=document.getElementById('tabbody');
   const {data}=await sb.from('servicos').select('*').order('ordem');
+  packageCatalog=(data||[]).filter(x=>x.categoria!=='Pacotes');
   body.innerHTML=`<button class="btn" id="add" style="margin-bottom:16px">+ Novo serviço</button><div id="slist">${(data||[]).map(srvRow).join('')}</div>`;
   document.getElementById('add').onclick=()=>{const btn=document.getElementById('add');if(document.querySelector('.srv-item[data-id="draft"]'))return;btn.disabled=true;document.getElementById('slist').insertAdjacentHTML('afterbegin',srvRow({id:'draft',categoria:'Corporais',nome:'',duracao_min:60,preco_yen:'',ativo:false}));const row=document.querySelector('.srv-item[data-id="draft"]');row.querySelector('.s-del').textContent='Cancelar';bindSrv();row.scrollIntoView({behavior:'smooth',block:'center'});row.querySelector('.s-nome').focus();};
   bindSrv();
@@ -444,16 +446,30 @@ function srvRow(s){
       <span class="inline" style="gap:3px"><input class="s-desc" type="number" min="0" max="100" style="width:58px" value="${s.desconto_percent||0}" title="desconto %"><span class="small">% off</span></span>
       <label class="small inline" style="gap:4px"><input type="checkbox" class="s-ativo" style="width:auto" ${s.ativo?'checked':''}>ativo</label>
     </div>
+    <div class="s-package hide" style="margin-top:12px;padding:12px;border:1px solid var(--gold-soft);border-radius:10px" data-components="${esc(JSON.stringify(s.pacote_componentes||[]))}"></div>
     <div class="acts" style="margin-top:10px;display:flex;gap:8px">
       <button class="s-save" style="flex:1;padding:9px;border-radius:30px;border:1px solid var(--rose);background:var(--rose);color:#fff;cursor:pointer;font-size:.66rem;text-transform:uppercase">Salvar</button>
       <button class="s-del" style="padding:9px 14px;border-radius:30px;border:1px solid var(--gold-soft);background:#fff;color:var(--bad);cursor:pointer;font-size:.66rem;text-transform:uppercase">Excluir</button>
     </div></div>`;
 }
+function bindPackage(it){
+ const box=it.querySelector('.s-package'),cat=it.querySelector('.s-cat'),dur=it.querySelector('.s-dur'),price=it.querySelector('.s-preco'),discount=it.querySelector('.s-desc');
+ if(box.dataset.bound)return;box.dataset.bound='1';
+ let selected=JSON.parse(box.dataset.components||'[]');
+ const summary=()=>{box.querySelector('.pkg-total').textContent='Total: '+yen(+price.value)+' · '+dur.value+' min | Com desconto: '+yen(Math.round(+price.value*(1-(+discount.value||0)/100)));};
+ const render=()=>{const active=cat.value==='Pacotes';box.classList.toggle('hide',!active);dur.readOnly=price.readOnly=active&&selected.length>0;if(!active)return;
+ const options=[...packageCatalog.filter(x=>x.id!==it.dataset.id),...selected.filter(x=>!packageCatalog.some(y=>y.id===x.id))];
+ box.innerHTML='<div class="small" style="margin-bottom:8px">Selecione os procedimentos do combo</div>'+options.map(x=>'<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" style="width:auto" data-component="'+esc(x.id)+'" '+(selected.some(y=>y.id===x.id)?'checked':'')+'><span>'+esc(x.nome)+' · '+yen(x.preco_yen)+' · '+x.duracao_min+' min'+(x.ativo===false?' (inativo)':'')+'</span></label>').join('')+'<div class="pkg-total" style="margin-top:10px;font-weight:500"></div>';
+ box.querySelectorAll('[data-component]').forEach(c=>c.onchange=()=>{const x=options.find(y=>y.id===c.dataset.component);if(c.checked){selected.push({id:x.id,nome:x.nome,preco_yen:x.preco_yen,duracao_min:x.duracao_min});}else selected=selected.filter(y=>y.id!==x.id);box.dataset.components=JSON.stringify(selected);price.value=selected.reduce((n,y)=>n+Number(y.preco_yen),0);dur.value=selected.reduce((n,y)=>n+Number(y.duracao_min),0);render();});
+ summary();};
+ cat.addEventListener('change',render);discount.addEventListener('input',()=>{if(cat.value==='Pacotes')summary();});render();
+}
 function bindSrv(){
   document.querySelectorAll('.srv-item').forEach(it=>{const id=it.dataset.id;
+    bindPackage(it);
     const tb=it.querySelector('.s-trad');
     if(tb)tb.onclick=async()=>{const pt=it.querySelector('.s-nome').value.trim();if(!pt){alert('Digite o nome em português primeiro.');return;}tb.disabled=true;tb.textContent='Traduzindo...';try{const en=await mm(pt,'pt|en');const ja=await mm(pt,'pt|ja');it.querySelector('.s-en').value=en;it.querySelector('.s-ja').value=ja;tb.textContent='Traduzido! Agora clique em Salvar';}catch(e){tb.textContent='Erro ao traduzir, tente de novo';}tb.disabled=false;setTimeout(()=>tb.textContent='🌐 Traduzir PT → EN / 日本語',3000);};
-    it.querySelector('.s-save').onclick=async()=>{const btn=it.querySelector('.s-save');if(btn.disabled)return;const payload={nome:it.querySelector('.s-nome').value.trim(),nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked};if(!payload.nome||!Number.isInteger(payload.duracao_min)||payload.duracao_min<=0||!Number.isInteger(payload.preco_yen)||payload.preco_yen<=0||payload.desconto_percent<0||payload.desconto_percent>100){alert('Preencha nome, duração e preço válidos.');return;}btn.disabled=true;it.querySelector('.s-del').disabled=true;try{const {error}=id==='draft'?await sb.from('servicos').insert({...payload,ordem:999}):await sb.from('servicos').update(payload).eq('id',id);if(error)throw error;if(id==='draft'){await tabServicos();return;}btn.textContent='Salvo!';setTimeout(()=>btn.textContent='Salvar',1200);}catch(e){alert('Não foi possível salvar: '+e.message);}finally{btn.disabled=false;it.querySelector('.s-del').disabled=false;}};
+    it.querySelector('.s-save').onclick=async()=>{const btn=it.querySelector('.s-save');if(btn.disabled)return;const payload={nome:it.querySelector('.s-nome').value.trim(),nome_en:it.querySelector('.s-en').value||null,nome_ja:it.querySelector('.s-ja').value||null,categoria:it.querySelector('.s-cat').value,duracao_min:+it.querySelector('.s-dur').value,preco_yen:+it.querySelector('.s-preco').value,desconto_percent:+it.querySelector('.s-desc').value||0,ativo:it.querySelector('.s-ativo').checked};payload.pacote_componentes=payload.categoria==='Pacotes'?JSON.parse(it.querySelector('.s-package').dataset.components||'[]'):[];if(payload.categoria==='Pacotes'&&id==='draft'&&!payload.pacote_componentes.length){alert('Selecione os procedimentos do pacote.');return;}if(!payload.nome||!Number.isInteger(payload.duracao_min)||payload.duracao_min<=0||!Number.isInteger(payload.preco_yen)||payload.preco_yen<=0||payload.desconto_percent<0||payload.desconto_percent>100){alert('Preencha nome, duração e preço válidos.');return;}btn.disabled=true;it.querySelector('.s-del').disabled=true;try{const {error}=id==='draft'?await sb.from('servicos').insert({...payload,ordem:999}):await sb.from('servicos').update(payload).eq('id',id);if(error)throw error;if(id==='draft'){await tabServicos();return;}btn.textContent='Salvo!';setTimeout(()=>btn.textContent='Salvar',1200);}catch(e){alert('Não foi possível salvar: '+e.message);}finally{btn.disabled=false;it.querySelector('.s-del').disabled=false;}};
     it.querySelector('.s-del').onclick=async()=>{if(id==='draft'){it.remove();document.getElementById('add').disabled=false;return;}if(confirm('Excluir?')){const {error}=await sb.from('servicos').delete().eq('id',id);if(error){alert('Não foi possível excluir: '+error.message);return;}tabServicos();}};
   });
 }
